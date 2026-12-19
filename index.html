@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discover What Matter Can Become | MATTERMIND</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="nav"><a class="logo" href="#top">MATTER<span>MIND</span><i>✳</i></a><nav><a href="#mission">Mission</a><a href="#science">Science</a><a href="#discover">Discover</a></nav><a class="nav-tag" href="#discover">ENTER THE LAB ↗</a></header>
+<main id="top">
+<section class="hero">
+ <div class="hero-copy"><div class="eyebrow"><b></b> MATERIALS SCIENCE · AI · HUMAN PROGRESS</div>
+ <h1>DISCOVER<br>WHAT <span>MATTER</span><br>CAN <em>BECOME.</em></h1>
+ <p class="lead">Every breakthrough begins with a question. Every new possibility begins with matter.</p>
+ <p class="sub">Explore the materials that shape our world — and investigate how their properties could inspire the technologies of tomorrow.</p>
+ <a class="primary" href="#discover">START DISCOVERING <span>↗</span></a>
+ <div class="hero-foot">CHEMISTRY × PHYSICS × MATERIALS SCIENCE × AI</div></div>
+ <div class="hero-photo"><img src="/scientists-lab.png" alt="Scientists collaborating in an advanced materials research laboratory"><div class="photo-shade"></div><span class="photo-label">RESEARCH FRONTIER / 001</span><span class="photo-caption">QUESTION EVERYTHING.<br>DISCOVER WHAT'S POSSIBLE.</span></div>
+</section>
+<section class="ticker">CHEMISTRY <b>✳</b> PHYSICS <b>✳</b> MATERIALS SCIENCE <b>✳</b> COMPUTATIONAL DISCOVERY <b>✳</b> HUMAN PROGRESS</section>
+<section class="mission" id="mission"><div class="kicker">01 — THE MISSION</div><div class="mission-grid"><h2>What if the next<br>breakthrough is<br><span>hidden in matter?</span></h2><p>Materials are at the heart of nearly every major technology — from clean energy and electronics to medicine and sustainable manufacturing. MATTERMIND brings scientific exploration into one place, helping curious minds investigate composition, properties, and potential applications.</p></div></section>
+<section class="science" id="science"><div class="kicker">02 — CONNECTING DISCIPLINES</div><h2>One universe.<br><span>Many sciences.</span></h2><div class="discipline-grid"><article><b>01 / CHEMISTRY</b><strong>Composition</strong><p>Elements, formulas, bonding, and chemical structure.</p></article><article><b>02 / PHYSICS</b><strong>Properties</strong><p>Electrical, thermal, optical, and magnetic behavior.</p></article><article><b>03 / MATERIALS</b><strong>Structure</strong><p>Crystal systems, density, and structure-property relationships.</p></article><article><b>04 / AI & COMPUTING</b><strong>Discovery</strong><p>Use data to search, compare, and guide research questions.</p></article></div></section>
+<section class="discover" id="discover"><div class="kicker">03 — MATERIAL DISCOVERY ENGINE</div><h2>Put a material<br><span>under the microscope.</span></h2><p class="desc">Search by a common material name or chemical formula. MATTERMIND retrieves available scientific records and displays selected properties.</p>
+<form id="search-form"><input id="material-query" type="text" placeholder="Try Graphene, Silicon, TiO2, LiFePO4..." autocomplete="off" required><button type="submit">ANALYZE MATERIAL ↗</button></form>
+<div class="examples">QUICK EXAMPLES: <button data-q="Graphene">Graphene</button><button data-q="Silicon">Silicon</button><button data-q="TiO2">TiO₂</button><button data-q="LiFePO4">LiFePO₄</button></div>
+<div id="status" role="status">Ready to search the Materials Project database.</div><div id="results" class="results"></div>
+<div class="note">Scientific note: results depend on the external database and may be computationally calculated rather than experimentally measured. Missing values are not assumed. A database match is not proof that a material is safe or suitable for a particular application.</div>
+</section>
+</main>
+<footer><a class="logo" href="#top">MATTER<span>MIND</span><i>✳</i></a><span>DISCOVER WHAT MATTER CAN BECOME.</span><small>EDUCATIONAL SCIENTIFIC PROTOTYPE</small></footer>
+<script>
+const form = document.getElementById('search-form');
+const input = document.getElementById('material-query');
+const statusBox = document.getElementById('status');
+const resultsBox = document.getElementById('results');
+const show = value => value === null || value === undefined || value === '' ? 'Not available' : String(value);
+async function search(q) {
+  if (!q.trim()) return;
+  statusBox.textContent = 'Searching scientific records…';
+  resultsBox.replaceChildren();
+  try {
+    const response = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+    const data = await response.json();
+    if (!response.ok || !data.ok) { statusBox.textContent = data.error || 'Search failed.'; return; }
+    statusBox.textContent = `${data.count} database record(s) found for ${data.formula}. Source: ${data.source}.`;
+    if (!data.count) { statusBox.textContent += ' No matching records were returned. Try a different formula.'; return; }
+    data.results.forEach(item => {
+      const card = document.createElement('article'); card.className = 'result-card';
+      const title = document.createElement('h3'); title.textContent = `${item.formula || 'Unknown formula'} · ${item.id}`; card.append(title);
+      const grid = document.createElement('div'); grid.className = 'property-grid';
+      const props = [['Band gap', item.band_gap, 'eV'], ['Density', item.density, 'g/cm³'], ['Energy above hull', item.energy_above_hull, 'eV/atom'], ['Database stability', item.is_stable, ''], ['Crystal system', item.crystal_system, ''], ['Space group', item.space_group, ''], ['Unit-cell volume', item.volume, 'Å³']];
+      props.forEach(([label, value, unit]) => { const cell = document.createElement('div'); const small = document.createElement('small'); small.textContent = label; const strong = document.createElement('strong'); strong.textContent = value === null || value === undefined ? 'Not available' : `${value}${unit ? ' ' + unit : ''}`; cell.append(small, strong); grid.append(cell); });
+      card.append(grid); resultsBox.append(card);
+    });
+  } catch { statusBox.textContent = 'Could not connect. Check the website connection and try again.'; }
+}
+form.addEventListener('submit', e => { e.preventDefault(); search(input.value); });
+document.querySelectorAll('[data-q]').forEach(button => button.addEventListener('click', () => { input.value = button.dataset.q; search(input.value); }));
+
+</script>
+</body></html>
